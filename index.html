@@ -49,230 +49,434 @@
   }
   </script>
 
-  <!-- Tipografia editorial e ícones carregados via CDN. -->
+  <!-- Marca o documento como "com JS" antes da pintura e garante que o preloader nunca prenda a página. -->
+  <script>
+    document.documentElement.classList.add('js');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('is-ready'); // sem preloader para quem prefere menos movimento
+    }
+    window.setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 4500);
+  </script>
+
+  <!-- Tipografia: serifada editorial (títulos), sans limpa (textos) e manuscrita só para a assinatura. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,400..800;1,400..800&family=Figtree:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+
+  <link rel="preload" as="image" href="img/foto-inicial-1100.webp" imagesrcset="img/foto-inicial-640.webp 640w, img/foto-inicial-1100.webp 1100w" imagesizes="(min-width: 768px) 38vw, 82vw">
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+
+  <!-- Motion: GSAP + ScrollTrigger (animações coordenadas) e Lenis (rolagem suave). Se a CDN falhar, o site funciona sem animações. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <!-- Lenis 1.1.13 (MIT) servido pelo próprio site: não depende do unpkg, que alguns bloqueadores barram. -->
+  <script src="js/vendor/lenis.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- Header fixo com navegação responsiva. -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#hero" aria-label="Júlia, voltar ao início">Júlia</a>
+  <!-- Ícones em SVG (substituem a biblioteca de ícones inteira). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41Z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/></g><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M15.5 3.5h-2.2a3.6 3.6 0 0 0-3.6 3.6V21M6.8 10.4h7.6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.3-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5Z"/></symbol>
+  </svg>
 
-      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+  <!-- Preloader: some assim que a foto principal e as fontes estão prontas (nunca bloqueia a página). -->
+  <div class="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <span class="butterfly butterfly--loader"><span class="butterfly-wing butterfly-wing--l"></span><span class="butterfly-wing butterfly-wing--r"></span></span>
+      <p class="preloader-name">Júlia Camargo</p>
+      <p class="preloader-role">VideoMaker · Storymaker · Fotografia</p>
+      <span class="preloader-bar"><span class="preloader-bar-fill"></span></span>
+    </div>
+  </div>
+
+  <!-- Header fixo com navegação responsiva. -->
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <a class="brand" href="#hero" aria-label="Júlia Camargo, voltar ao início">
+        <span class="brand-name">Júlia</span>
+        <span class="brand-sub">Camargo</span>
+      </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
         <ul>
-          <li><a href="#hero">Início</a></li>
-          <li><a href="#sobre">Sobre</a></li>
-          <li><a href="#trabalhos">Trabalhos</a></li>
-          <li><a href="#servicos">Serviços</a></li>
-          <li><a href="#duvidas">Dúvidas</a></li>
-          <li><a href="#contato">Contato</a></li>
+          <li><a class="nav-link" href="#hero">Início</a></li>
+          <li><a class="nav-link" href="#sobre">Sobre</a></li>
+          <li><a class="nav-link" href="#trabalhos">Trabalhos</a></li>
+          <li><a class="nav-link" href="#servicos">Serviços</a></li>
+          <li><a class="nav-link" href="#duvidas">Dúvidas</a></li>
+          <li><a class="nav-link" href="#contato">Contato</a></li>
         </ul>
       </nav>
+
+      <a class="header-cta" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Orçamento
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span class="menu-toggle-text" aria-hidden="true">Menu</span>
+        <span class="menu-toggle-lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
     </div>
   </header>
 
+  <!-- Menu mobile em tela cheia. -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <span class="botanical botanical--lily mobile-menu-flower" aria-hidden="true"></span>
+    <nav aria-label="Navegação principal (mobile)">
+      <ol class="mobile-menu-list">
+        <li><a href="#hero"><span class="mobile-menu-num">01</span>Início</a></li>
+        <li><a href="#sobre"><span class="mobile-menu-num">02</span>Sobre</a></li>
+        <li><a href="#trabalhos"><span class="mobile-menu-num">03</span>Trabalhos</a></li>
+        <li><a href="#servicos"><span class="mobile-menu-num">04</span>Serviços</a></li>
+        <li><a href="#duvidas"><span class="mobile-menu-num">05</span>Dúvidas</a></li>
+        <li><a href="#contato"><span class="mobile-menu-num">06</span>Contato</a></li>
+      </ol>
+    </nav>
+    <div class="mobile-menu-footer">
+      <a class="btn btn--solid" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Pedir orçamento
+      </a>
+      <a class="link-underline" href="https://instagram.com/ju.producoes" target="_blank" rel="noopener">@ju.producoes</a>
+    </div>
+  </div>
+
   <main id="conteudo">
     <!-- 1. Hero -->
-    <section class="hero" id="hero" aria-labelledby="hero-title">
-      <img class="butterfly butterfly-top" src="/flor_2.jpg" alt="" aria-hidden="true">
-      <img class="butterfly butterfly-middle" src="/flor_2.jpg" alt="" aria-hidden="true">
-      <img class="butterfly butterfly-bottom" src="/flor_2.jpg" alt="" aria-hidden="true">
+    <section class="hero" id="hero" aria-labelledby="hero-title" data-theme="light">
+      <div class="hero-deco" aria-hidden="true">
+        <span class="botanical botanical--lily hero-lily" data-depth="18"></span>
+        <span class="botanical botanical--sprig hero-sprig" data-depth="10"></span>
+      </div>
 
-      <div class="container hero-content">
-        <div class="hero-photo-wrap">
-          <img class="hero-photo" src="/foto-inicial.jpeg" alt="Júlia Camargo — VideoMaker, Storymaker e Fotógrafa">
+      <div class="hero-grid">
+        <div class="hero-media" data-depth="8">
+          <span class="hero-backdrop" aria-hidden="true"></span>
+          <figure class="hero-photo">
+            <img
+              src="img/foto-inicial-1100.webp"
+              srcset="img/foto-inicial-640.webp 640w, img/foto-inicial-1100.webp 1100w"
+              sizes="(min-width: 768px) 38vw, 82vw"
+              width="900" height="1191"
+              alt="Júlia Camargo — VideoMaker, Storymaker e Fotógrafa"
+              fetchpriority="high">
+          </figure>
+          <a class="hero-reel" href="https://www.youtube.com/shorts/ibt2fwM7358" target="_blank" rel="noopener" data-video="ibt2fwM7358" data-cursor="Assistir" aria-label="Assistir ao compilado de projetos" data-depth="22">
+            <img src="https://i.ytimg.com/vi/ibt2fwM7358/oardefault.jpg" data-fallback="https://img.youtube.com/vi/ibt2fwM7358/hqdefault.jpg" alt="" width="1080" height="1920" loading="lazy" decoding="async">
+            <span class="hero-reel-play" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
+            <span class="hero-reel-label" aria-hidden="true">Reel</span>
+          </a>
+          <span class="butterfly butterfly--hero" aria-hidden="true"><span class="butterfly-wing butterfly-wing--l"></span><span class="butterfly-wing butterfly-wing--r"></span></span>
         </div>
+
         <div class="hero-copy">
-          <p class="eyebrow">PORTFOLIO</p>
-          <h1 id="hero-title">Júlia Camargo</h1>
-          <p class="hero-profession">VideoMaker, Storymaker &amp; Fotografia</p>
-          <p class="hero-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Porto Alegre e Região Metropolitana · RS</p>
+          <p class="eyebrow hero-eyebrow"><span>Portfolio</span><span class="eyebrow-rule" aria-hidden="true"></span><span>Porto Alegre · RS</span></p>
+          <h1 id="hero-title" class="hero-title">
+            <span class="hero-title-line" data-split="chars">Júlia</span>
+            <span class="hero-title-line hero-title-line--2" data-split="chars">Camargo</span>
+          </h1>
+          <p class="hero-profession">VideoMaker, Storymaker <em>&amp;</em> Fotografia</p>
+          <p class="hero-location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Porto Alegre e Região Metropolitana · RS</p>
           <div class="hero-actions">
-            <a href="#trabalhos" class="btn">Ver Trabalhos</a>
-            <a href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." class="btn btn-outline" target="_blank" rel="noopener">
-              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Pedir orçamento
+            <a href="#trabalhos" class="btn btn--solid" data-magnetic>Ver Trabalhos</a>
+            <a href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." class="btn btn--outline" target="_blank" rel="noopener" data-magnetic>
+              <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Pedir orçamento
             </a>
           </div>
         </div>
       </div>
+
+      <a class="hero-scroll" href="#sobre" aria-label="Rolar para a seção Sobre">
+        <span class="hero-scroll-text" aria-hidden="true">Role</span>
+        <span class="hero-scroll-line" aria-hidden="true"></span>
+      </a>
     </section>
 
     <!-- 2. Sobre -->
-    <section class="about section" id="sobre" aria-labelledby="about-title">
-      <div class="container about-content">
-        <div class="section-heading">
-          <h2 id="about-title">Sobre mim</h2>
+    <section class="about section" id="sobre" aria-labelledby="about-title" data-theme="light">
+      <span class="botanical botanical--sprig about-sprig" aria-hidden="true" data-parallax="-12"></span>
+      <div class="container about-grid">
+        <div class="about-media">
+          <figure class="about-photo" data-reveal="image">
+            <img
+              src="img/foto-sobre-1100.webp"
+              srcset="img/foto-sobre-640.webp 640w, img/foto-sobre-1100.webp 1100w"
+              sizes="(min-width: 1024px) 34vw, (min-width: 768px) 42vw, 86vw"
+              width="1109" height="1327"
+              alt="Júlia Camargo"
+              loading="lazy" decoding="async">
+          </figure>
+          <p class="about-tag" aria-hidden="true">Porto Alegre · RS</p>
         </div>
-        <div class="about-photo-wrap">
-          <img class="about-photo" src="/foto-sobre.jpg" alt="Júlia Camargo">
-        </div>
+
         <div class="about-copy">
-          <p class="about-greeting">Prazer, eu sou a Júlia!</p>
-          <p>Desde pequena, sempre tive um olhar diferente para fotos, vídeos e momentos que merecem ser registrados. O que começou como uma paixão foi se transformando, aos poucos, no meu trabalho.</p>
-          <p>Hoje, atuo como videomaker, storymaker e fotógrafa por smartphone em Porto Alegre e Região Metropolitana, registrando eventos, festas, ensaios, negócios e momentos especiais.</p>
-          <p>Estou constantemente aprendendo e me aperfeiçoando em captação, fotografia e edição, buscando sempre entregar um conteúdo que tenha a essência de cada pessoa, marca ou momento.</p>
+          <h2 id="about-title" class="section-label" data-reveal="fade"><span class="section-index">01</span>Sobre mim</h2>
+          <p class="about-greeting" data-split="lines">Prazer, eu sou a <em>Júlia!</em></p>
+          <p class="about-lead" data-split="words-scrub">Desde pequena, sempre tive um olhar diferente para fotos, vídeos e momentos que merecem ser registrados. O que começou como uma paixão foi se transformando, aos poucos, no meu trabalho.</p>
+          <p data-reveal="fade">Hoje, atuo como videomaker, storymaker e fotógrafa por smartphone em Porto Alegre e Região Metropolitana, registrando eventos, festas, ensaios, negócios e momentos especiais.</p>
+          <p data-reveal="fade">Estou constantemente aprendendo e me aperfeiçoando em captação, fotografia e edição, buscando sempre entregar um conteúdo que tenha a essência de cada pessoa, marca ou momento.</p>
+          <p class="signature" aria-hidden="true" data-reveal="signature">Júlia Camargo</p>
         </div>
       </div>
     </section>
 
-    <!-- 3. Portfólio / Trabalhos -->
-  <section class="works section" id="trabalhos" aria-labelledby="works-title">
-  <div class="container">
-    <div class="section-heading centered-heading">
-      <h2 id="works-title">Portfólio / Trabalhos</h2>
-      <p>Compilado de projetos</p>
-    </div>
-    <div class="video-showcase">
-  <a class="video-embed" href="https://www.youtube.com/shorts/ibt2fwM7358" target="_blank" rel="noopener" aria-label="Assistir compilado de projetos no YouTube">
-    <img src="https://img.youtube.com/vi/ibt2fwM7358/hqdefault.jpg" alt="Compilado de projetos — Júlia Camargo" loading="lazy">
-    <span class="video-play">
-      <i class="fa-solid fa-play" aria-hidden="true"></i>
-    </span>
-  </a>
-  <p class="video-hint">Clique para assistir no YouTube</p>
-</div>
+    <!-- 3. Portfólio / Trabalhos
+         Para adicionar um novo trabalho do YouTube: duplique o <article class="work"> e troque o ID do vídeo
+         (em href, data-video, data-video-open e na thumbnail). -->
+    <section class="works section" id="trabalhos" aria-labelledby="works-title" data-theme="light">
+      <div class="container section-head">
+        <p class="section-label" data-reveal="fade"><span class="section-index">02</span>Seleção em vídeo</p>
+        <h2 id="works-title" class="section-title" data-split="lines">Portfólio <em>/ Trabalhos</em></h2>
+        <p class="section-kicker" data-reveal="fade">Compilado de projetos</p>
+      </div>
 
-  </div>
-</section>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Aniversários</span><i></i><span>Festas infantis</span><i></i><span>15 anos</span><i></i><span>Formaturas</span><i></i><span>Confraternizações</span><i></i><span>Shows</span><i></i><span>Negócios &amp; marcas</span><i></i><span>Ensaios</span><i></i>
+        </div>
+      </div>
 
-    <!-- 3b. Serviços: deixa claro o que ela faz e para quem (ajuda Google e cliente). -->
-    <section class="services section" id="servicos" aria-labelledby="services-title">
+      <div class="container works-stage">
+        <article class="work work--featured" aria-labelledby="work-1-title">
+          <div class="work-media-wrap">
+            <span class="work-arch" aria-hidden="true" data-parallax="8"></span>
+            <a class="work-media" href="https://www.youtube.com/shorts/ibt2fwM7358" target="_blank" rel="noopener" data-video="ibt2fwM7358" data-cursor="Assistir" data-tilt aria-label="Assistir compilado de projetos no YouTube" data-reveal="image">
+              <img src="https://i.ytimg.com/vi/ibt2fwM7358/oardefault.jpg" data-fallback="https://img.youtube.com/vi/ibt2fwM7358/hqdefault.jpg" alt="Compilado de projetos — Júlia Camargo" width="1080" height="1920" loading="lazy" decoding="async">
+              <span class="work-play" aria-hidden="true">
+                <svg class="work-play-ring" viewBox="0 0 120 120">
+                  <defs><path id="ring-path" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+                  <text><textPath href="#ring-path">assistir · compilado · assistir · compilado ·</textPath></text>
+                </svg>
+                <span class="work-play-btn"><svg class="icon"><use href="#i-play"/></svg></span>
+              </span>
+            </a>
+            <span class="botanical botanical--lily work-lily" aria-hidden="true" data-parallax="-16"></span>
+          </div>
+
+          <div class="work-info">
+            <p class="work-index" data-reveal="fade">01 — Reel</p>
+            <h3 class="work-title" id="work-1-title" data-split="lines">Compilado <em>de projetos</em></h3>
+            <p class="work-desc" data-reveal="fade">Um recorte dos meus trabalhos em festas, eventos, negócios e momentos especiais — captado e editado pelo smartphone.</p>
+            <dl class="work-meta" data-reveal="fade">
+              <div><dt>Formato</dt><dd>Vertical · Shorts</dd></div>
+              <div><dt>Plataforma</dt><dd>YouTube</dd></div>
+            </dl>
+            <div class="work-actions" data-reveal="fade">
+              <button class="btn btn--solid" type="button" data-video-open="ibt2fwM7358" data-video-title="Compilado de projetos" data-magnetic>
+                <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Assistir aqui
+              </button>
+              <a class="link-underline" href="https://www.youtube.com/shorts/ibt2fwM7358" target="_blank" rel="noopener">Abrir no YouTube <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Espaço reservado (identificado) para os próximos trabalhos: não exibe projetos que não existem. -->
+        <aside class="work-next" aria-label="Próximos trabalhos" data-reveal="fade">
+          <p class="work-index">Em breve</p>
+          <div class="work-next-copy">
+            <p class="work-next-title">Novos trabalhos chegando por aqui.</p>
+            <p class="work-next-text">Enquanto isso, acompanhe os bastidores e os registros mais recentes no Instagram.</p>
+          </div>
+          <a class="work-next-link" href="https://instagram.com/ju.producoes" target="_blank" rel="noopener" data-magnetic>
+            <svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg> @ju.producoes
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. Serviços -->
+    <section class="services section" id="servicos" aria-labelledby="services-title" data-theme="light">
+      <div class="container section-head">
+        <p class="section-label" data-reveal="fade"><span class="section-index">03</span>O que eu faço</p>
+        <h2 id="services-title" class="section-title" data-split="lines">Serviços</h2>
+        <p class="section-kicker" data-reveal="fade">Porto Alegre e Região Metropolitana</p>
+      </div>
+
       <div class="container">
-        <div class="section-heading centered-heading">
-          <h2 id="services-title">Serviços</h2>
-          <p>Porto Alegre e Região Metropolitana</p>
-        </div>
-        <div class="services-grid">
-          <article class="service-card">
-            <i class="fa-solid fa-cake-candles" aria-hidden="true"></i>
-            <h3>Festas e eventos</h3>
-            <p>Aniversários, festas infantis, 15 anos, formaturas, confraternizações e shows: vídeos, stories e fotos para você reviver e compartilhar cada momento.</p>
-          </article>
-          <article class="service-card">
-            <i class="fa-solid fa-store" aria-hidden="true"></i>
-            <h3>Negócios e marcas</h3>
-            <p>Conteúdo para o Instagram da sua empresa: Reels, stories e fotos do seu espaço, dos seus produtos e da sua equipe.</p>
-          </article>
-          <article class="service-card">
-            <i class="fa-solid fa-camera-retro" aria-hidden="true"></i>
-            <h3>Ensaios</h3>
-            <p>Ensaios pessoais, em casal, em família ou em lugares especiais, com um registro natural e criativo.</p>
-          </article>
-        </div>
-        <p class="services-note">Cada orçamento é montado de acordo com o que você precisa: me conte sobre o seu evento ou negócio e eu preparo uma proposta sob medida.</p>
-        <div class="services-cta">
-          <a class="btn" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Quero um orçamento
+        <ol class="services-list">
+          <li class="service" data-reveal="service">
+            <span class="service-num" aria-hidden="true">01</span>
+            <div class="service-body">
+              <h3 class="service-title">Festas e eventos</h3>
+              <p class="service-desc">Aniversários, festas infantis, 15 anos, formaturas, confraternizações e shows: vídeos, stories e fotos para você reviver e compartilhar cada momento.</p>
+            </div>
+            <a class="service-link" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Pedir orçamento: Festas e eventos">Orçamento <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </li>
+          <li class="service" data-reveal="service">
+            <span class="service-num" aria-hidden="true">02</span>
+            <div class="service-body">
+              <h3 class="service-title">Negócios e marcas</h3>
+              <p class="service-desc">Conteúdo para o Instagram da sua empresa: Reels, stories e fotos do seu espaço, dos seus produtos e da sua equipe.</p>
+            </div>
+            <a class="service-link" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Pedir orçamento: Negócios e marcas">Orçamento <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </li>
+          <li class="service" data-reveal="service">
+            <span class="service-num" aria-hidden="true">03</span>
+            <div class="service-body">
+              <h3 class="service-title">Ensaios</h3>
+              <p class="service-desc">Ensaios pessoais, em casal, em família ou em lugares especiais, com um registro natural e criativo.</p>
+            </div>
+            <a class="service-link" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Pedir orçamento: Ensaios">Orçamento <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </li>
+        </ol>
+
+        <div class="services-footer" data-reveal="fade">
+          <p class="services-note">Cada orçamento é montado de acordo com o que você precisa: me conte sobre o seu evento ou negócio e eu preparo uma proposta sob medida.</p>
+          <a class="btn btn--solid" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" data-magnetic>
+            <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Quero um orçamento
           </a>
         </div>
       </div>
     </section>
 
-    <!-- 4. Branding -->
-    <section class="branding section" id="branding" aria-labelledby="branding-title">
-      <div class="container">
-        <div class="section-heading centered-heading">
-          <h2 id="branding-title">Seu momento, do seu jeito.</h2>
-          <p class="branding-subtext">Produzo fotos, vídeos e stories para eventos, festas, negócios, ensaios e momentos especiais, cuidando de cada detalhe para registrar tudo de forma natural e criativa.</p>
+    <!-- 5. Chamada emocional (Branding) -->
+    <section class="statement section" id="branding" aria-labelledby="branding-title" data-theme="blush">
+      <svg class="vine vine--statement" viewBox="0 0 1200 260" aria-hidden="true" preserveAspectRatio="none">
+        <path class="vine-stem" d="M-20 190 C 140 200, 210 90, 360 110 S 560 230, 700 170 S 900 40, 1040 90 S 1180 150, 1230 120"/>
+        <path class="vine-leaf" d="M360 110 c 12 -30 44 -40 62 -36 c -8 24 -34 40 -62 36 Z"/>
+        <path class="vine-leaf" d="M700 170 c -8 30 -38 46 -58 44 c 4 -26 30 -44 58 -44 Z"/>
+        <path class="vine-leaf" d="M1040 90 c 14 -26 46 -32 62 -26 c -10 22 -38 34 -62 26 Z"/>
+        <path class="vine-leaf" d="M190 160 c -4 -28 18 -54 36 -60 c 4 24 -14 50 -36 60 Z"/>
+      </svg>
+      <span class="botanical botanical--lily statement-lily" aria-hidden="true" data-parallax="-20"></span>
+      <span class="butterfly butterfly--float statement-butterfly" aria-hidden="true"><span class="butterfly-wing butterfly-wing--l"></span><span class="butterfly-wing butterfly-wing--r"></span></span>
+
+      <div class="container statement-inner">
+        <p class="section-label statement-label" data-reveal="fade"><span class="section-index">04</span>Minha proposta</p>
+        <h2 id="branding-title" class="statement-title" data-split="statement">Seu momento, <em>do seu jeito.</em></h2>
+        <p class="statement-text" data-reveal="fade">Produzo fotos, vídeos e stories para eventos, festas, negócios, ensaios e momentos especiais, cuidando de cada detalhe para registrar tudo de forma natural e criativa.</p>
+      </div>
+    </section>
+
+    <!-- 6. Diferenciais -->
+    <section class="differentials section" id="diferenciais" aria-labelledby="diff-title" data-theme="blush">
+      <div class="container diff-grid">
+        <div class="diff-head">
+          <p class="section-label" data-reveal="fade"><span class="section-index">05</span>Diferenciais</p>
+          <h2 id="diff-title" class="diff-title" data-split="lines">Por que registrar seu momento <em>comigo?</em></h2>
+          <span class="botanical botanical--sprig diff-sprig" aria-hidden="true"></span>
         </div>
-        <h3>Por que registrar seu momento comigo?</h3>
-        <div class="differentials-grid">
-          <article class="differential-card">
-            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-            <h4>Conteúdo personalizado</h4>
-            <p>Cada registro é pensado para o seu estilo, seu evento ou sua marca.</p>
-          </article>
-          <article class="differential-card">
-            <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
-            <h4>Tudo produzido pelo smartphone</h4>
-            <p>Equipamento leve e discreto, que acompanha o momento sem atrapalhar.</p>
-          </article>
-          <article class="differential-card">
-            <i class="fa-solid fa-camera" aria-hidden="true"></i>
-            <h4>Criatividade em cada registro</h4>
-            <p>Ângulos, cortes e edição que transformam o momento em história.</p>
-          </article>
-          <article class="differential-card">
-            <i class="fa-solid fa-heart" aria-hidden="true"></i>
-            <h4>Atenção aos detalhes</h4>
-            <p>Da decoração às reações espontâneas, nada importante fica de fora.</p>
-          </article>
-          <article class="differential-card">
-            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-            <h4>Conteúdo pensado para você aproveitar</h4>
-            <p>Formatos prontos para postar no Instagram, no WhatsApp e onde mais você quiser.</p>
-          </article>
+
+        <ol class="diff-list">
+          <li class="diff-item" data-reveal="diff">
+            <svg class="diff-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7l3.2 11.2L38 21.5l-10.8 3.2L24 36l-3.2-11.3L10 21.5l10.8-3.3z"/><path d="M37 33l1.2 3.8L42 38l-3.8 1.2L37 43l-1.2-3.8L32 38l3.8-1.2z"/></svg>
+            <div>
+              <h3>Conteúdo personalizado</h3>
+              <p>Cada registro é pensado para o seu estilo, seu evento ou sua marca.</p>
+            </div>
+          </li>
+          <li class="diff-item" data-reveal="diff">
+            <svg class="diff-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="5"/><path d="M21.5 37.5h5"/><path d="M20 10h8"/></svg>
+            <div>
+              <h3>Tudo produzido pelo smartphone</h3>
+              <p>Equipamento leve e discreto, que acompanha o momento sem atrapalhar.</p>
+            </div>
+          </li>
+          <li class="diff-item" data-reveal="diff">
+            <svg class="diff-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="26" rx="6"/><circle cx="24" cy="27" r="7.5"/><path d="M17 14l3-5h8l3 5"/><circle cx="35.5" cy="20" r="1" /></svg>
+            <div>
+              <h3>Criatividade em cada registro</h3>
+              <p>Ângulos, cortes e edição que transformam o momento em história.</p>
+            </div>
+          </li>
+          <li class="diff-item" data-reveal="diff">
+            <svg class="diff-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40s-14-8.6-14-19.6A7.8 7.8 0 0 1 24 15.6a7.8 7.8 0 0 1 14 4.8C38 31.4 24 40 24 40z"/></svg>
+            <div>
+              <h3>Atenção aos detalhes</h3>
+              <p>Da decoração às reações espontâneas, nada importante fica de fora.</p>
+            </div>
+          </li>
+          <li class="diff-item" data-reveal="diff">
+            <svg class="diff-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="35" cy="11" r="5"/><circle cx="13" cy="24" r="5"/><circle cx="35" cy="37" r="5"/><path d="M17.5 21.5l13-8M17.5 26.5l13 8"/></svg>
+            <div>
+              <h3>Conteúdo pensado para você aproveitar</h3>
+              <p>Formatos prontos para postar no Instagram, no WhatsApp e onde mais você quiser.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 7. Dúvidas frequentes -->
+    <section class="faq section" id="duvidas" aria-labelledby="faq-title" data-theme="sand">
+      <div class="container faq-grid">
+        <div class="faq-head">
+          <p class="section-label" data-reveal="fade"><span class="section-index">06</span>Dúvidas</p>
+          <h2 id="faq-title" class="faq-title" data-split="lines">Dúvidas <em>frequentes</em></h2>
+          <p class="faq-aside" data-reveal="fade">Não encontrou o que procurava? <a class="link-underline" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">Me chama no WhatsApp</a></p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" data-reveal="fade">
+            <summary><span>Quais cidades você atende?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Atendo Porto Alegre e a Região Metropolitana. Para outras cidades, me chama no WhatsApp que a gente conversa.</p></div>
+          </details>
+          <details class="faq-item" data-reveal="fade">
+            <summary><span>Como funciona o orçamento?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Cada orçamento é personalizado. Você me conta o tipo de evento ou negócio, a data, o local e o que gostaria de receber (vídeos, stories, fotos), e eu monto uma proposta sob medida.</p></div>
+          </details>
+          <details class="faq-item" data-reveal="fade">
+            <summary><span>Por que tudo é produzido pelo smartphone?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>O celular permite um registro leve, discreto e ágil, com qualidade de imagem excelente e conteúdo já no formato ideal para Instagram, stories e WhatsApp.</p></div>
+          </details>
+          <details class="faq-item" data-reveal="fade">
+            <summary><span>Você produz conteúdo para empresas?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-answer"><p>Sim! Produzo Reels, stories e fotos para negócios e marcas mostrarem seu espaço, seus produtos e sua equipe nas redes sociais.</p></div>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- 4b. Dúvidas frequentes: responde objeções e reforça a região para o Google. -->
-    <section class="faq section" id="duvidas" aria-labelledby="faq-title">
-      <div class="container faq-content">
-        <div class="section-heading centered-heading">
-          <h2 id="faq-title">Dúvidas frequentes</h2>
-        </div>
-        <details class="faq-item">
-          <summary>Quais cidades você atende?</summary>
-          <p>Atendo Porto Alegre e a Região Metropolitana. Para outras cidades, me chama no WhatsApp que a gente conversa.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Como funciona o orçamento?</summary>
-          <p>Cada orçamento é personalizado. Você me conta o tipo de evento ou negócio, a data, o local e o que gostaria de receber (vídeos, stories, fotos), e eu monto uma proposta sob medida.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Por que tudo é produzido pelo smartphone?</summary>
-          <p>O celular permite um registro leve, discreto e ágil, com qualidade de imagem excelente e conteúdo já no formato ideal para Instagram, stories e WhatsApp.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Você produz conteúdo para empresas?</summary>
-          <p>Sim! Produzo Reels, stories e fotos para negócios e marcas mostrarem seu espaço, seus produtos e sua equipe nas redes sociais.</p>
-        </details>
-      </div>
-    </section>
+    <!-- 8. Contato -->
+    <section class="contact" id="contato" aria-labelledby="contact-title" data-theme="dark">
+      <span class="botanical botanical--lily contact-lily" aria-hidden="true" data-parallax="-14"></span>
+      <span class="butterfly butterfly--float contact-butterfly" aria-hidden="true"><span class="butterfly-wing butterfly-wing--l"></span><span class="butterfly-wing butterfly-wing--r"></span></span>
 
-    <!-- 5. Contato -->
-    <section class="contact section" id="contato" aria-labelledby="contact-title">
-      <div class="container contact-content">
-        <h2 id="contact-title">Vamos conversar?</h2>
-        <p>Tudo começa com um “oi”.
-E eu cuido para que ele vire uma lembrança para guardar.</p>
+      <div class="container contact-inner">
+        <p class="section-label section-label--light" data-reveal="fade"><span class="section-index">07</span>Contato</p>
+        <h2 id="contact-title" class="contact-title" data-split="lines">Vamos <em>conversar?</em></h2>
+        <p class="contact-text" data-reveal="fade">Tudo começa com um “oi”.<br>E eu cuido para que ele vire uma lembrança para guardar.</p>
         <!-- A mensagem pronta ("Vim pelo site") mostra de onde o cliente veio. -->
-        <a class="btn-whatsapp" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">
-          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Solicitar Orçamento
-        </a>
-        <div class="social-icons" aria-label="Redes sociais de Júlia">
-          <a href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="WhatsApp">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+        <div class="contact-cta" data-reveal="fade">
+          <a class="btn-whatsapp" href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" data-magnetic>
+            <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Solicitar Orçamento
           </a>
-          <a href="https://instagram.com/ju.producoes" target="_blank" rel="noopener" aria-label="Instagram">
-            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.facebook.com/share/19XKj4xHpn/" target="_blank" rel="noopener" aria-label="Facebook">
-  <i class="fa-brands fa-facebook" aria-hidden="true"></i>
-</a>
-
         </div>
+        <ul class="social-icons" aria-label="Redes sociais de Júlia" data-reveal="fade">
+          <li><a href="https://wa.me/5551985381021?text=Ol%C3%A1%20J%C3%BAlia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a></li>
+          <li><a href="https://instagram.com/ju.producoes" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
+          <li><a href="https://www.facebook.com/share/19XKj4xHpn/" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
+        </ul>
+        <p class="signature signature--light" aria-hidden="true" data-reveal="signature">Júlia Camargo</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Júlia Camargo · Videomaker, Storymaker e Fotografia · Porto Alegre e Região Metropolitana, RS</p>
-    <p>© 2026 Júlia Camargo. Todos os direitos reservados.</p>
+    <div class="container footer-inner">
+      <p class="footer-brand">Júlia Camargo</p>
+      <p>Júlia Camargo · Videomaker, Storymaker e Fotografia · Porto Alegre e Região Metropolitana, RS</p>
+      <p>© 2026 Júlia Camargo. Todos os direitos reservados.</p>
+      <a class="footer-top link-underline" href="#hero">Voltar ao topo</a>
+    </div>
   </footer>
+
+  <!-- Player de vídeo: o iframe do YouTube só é carregado quando a pessoa pede para assistir. -->
+  <dialog class="video-modal" id="video-modal" aria-labelledby="video-modal-title">
+    <div class="video-modal-inner">
+      <div class="video-modal-bar">
+        <p class="video-modal-title" id="video-modal-title">Compilado de projetos</p>
+        <button class="video-modal-close" type="button" aria-label="Fechar vídeo" data-video-close><span aria-hidden="true"></span></button>
+      </div>
+      <div class="video-modal-frame" data-video-frame></div>
+      <a class="link-underline video-modal-link" href="https://www.youtube.com/shorts/ibt2fwM7358" target="_blank" rel="noopener" data-video-external>Abrir no YouTube <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </dialog>
 </body>
 </html>

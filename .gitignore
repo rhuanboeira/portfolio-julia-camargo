@@ -1,0 +1,6 @@
+.vercel
+.env*
+node_modules
+_backup-original
+.claude
+*.pdf
