@@ -2,5 +2,6 @@
 .env*
 node_modules
 _backup-original
-.claude
+.claude/*
+!.claude/skills/
 *.pdf
